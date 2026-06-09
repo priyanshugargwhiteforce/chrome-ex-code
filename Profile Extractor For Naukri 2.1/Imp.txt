@@ -1,0 +1,598 @@
+updated without download button click  11-02-2026
+
+
+(function () {
+  if (!window._resumeInterceptorInjected) {
+    window._resumeInterceptorInjected = true;
+    const originalOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && typeof url === "string" && url.includes("/download/resume")) {
+        console.log("✅ Resume download intercepted:", url);
+        
+        this.addEventListener("load", function () {
+          console.log("📡 Response received, status:", this.status);
+          
+          if (this.status === 200 && this.response) {
+            const contentType = this.getResponseHeader("content-type") || "application/octet-stream";
+            const disposition = this.getResponseHeader("Content-Disposition");
+            let fileName = "Resume_" + Date.now() + ".docx";
+            if (disposition && disposition.includes("filename=")) {
+              const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+              if (match && match[1]) {
+                fileName = match[1].replace(/['"]/g, "").trim();
+              }
+            }
+            const blob = new Blob([this.response], { type: contentType });
+            const reader = new FileReader();
+            reader.onloadend = function () {
+              const base64data = reader.result.split(",")[1];
+              
+              // Clear console and show base64 prominently
+              console.clear();
+              console.log("%c" + "=".repeat(80), "color: green; font-weight: bold");
+              console.log("%c📥 RESUME DOWNLOADED - BASE64 DATA BELOW", "color: lime; font-size: 16px; font-weight: bold");
+              console.log("%c" + "=".repeat(80), "color: green; font-weight: bold");
+              console.log("");
+              console.log("%cBASE64:", "color: yellow; font-weight: bold; font-size: 14px");
+              console.log(base64data);
+              console.log("");
+              console.log("%c" + "=".repeat(80), "color: green; font-weight: bold");
+              console.log("%c📄 Filename: " + fileName, "color: cyan");
+              console.log("%c📋 Content-Type: " + contentType, "color: cyan");
+              console.log("%c📦 Base64 length: " + base64data.length.toLocaleString() + " characters", "color: cyan");
+              console.log("%c" + "=".repeat(80), "color: green; font-weight: bold");
+              console.log("");
+              console.log("%c💡 TIP: Run copy(window.lastResumeData.base64data) to copy to clipboard", "color: orange; font-style: italic");
+              
+              // Store globally for easy access
+              window.lastResumeData = {
+                fileName,
+                contentType,
+                base64data,
+                timestamp: new Date().toISOString()
+              };
+            };
+            
+            reader.onerror = function(error) {
+              console.error("❌ FileReader error:", error);
+            };
+            
+            reader.readAsDataURL(blob);
+          }
+        });
+        this.responseType = "arraybuffer";
+      }
+      return originalOpen.apply(this, arguments);
+    };
+    console.log("🚀 Resume interceptor activated - waiting for resume download...");
+    console.log("👆 Click the download button to capture the resume");
+  } else {
+    console.log("ℹ️ Resume interceptor already active");
+  }
+})();
+
+
+
+
+
+"https://resdex.naukri.com/v3/preview*",
+"https://resdex.naukri.com/v3/search*",
+
+
+
+    "https://recruiter.shine.com/search/profile/*",
+        "https://hire.timesjobs.com/employer/resumeDetailView.html?*",
+        "https://employer.apna.co/*",
+        "https://recruiter.foundit.in/v3/resumedatabase/resume_v1.html*",
+        "https://recruit.hirist.com/job/*/applications*",
+        "https://recruit.iimjobs.com/job/*/applications*",
+        "https://www.jobhai.com/hire*",
+        "https://www.jobhai.com/hire/candidate-listing*",
+        "https://www.linkedin.com/*",
+        "https://recruiter.foundit.in/edge/recruiter-cdp/profile*",
+        "https://employers.indeed.com/*",
+        "https://www.workindia.in/employers-v2/*",
+        "https://unstop.com/manage/opportunity/*"
+
+
+automatically downlload resume 
+// Step 1: Intercept resume downloads via XHR
+const open = XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open = function (method, url) {
+  if (url.includes("/download/resume")) {
+    this.addEventListener("load", function () {
+      if (this.status === 200 && this.response) {
+        const contentType = this.getResponseHeader("content-type");
+        const disposition = this.getResponseHeader("Content-Disposition");
+
+        let fileName = "Resume_" + Date.now() + ".docx";
+        if (disposition && disposition.includes("filename=")) {
+          const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+          if (match && match[1]) {
+            fileName = match[1].replace(/['"]/g, '');
+          }
+        }
+
+        const blob = new Blob([this.response], { type: contentType });
+        const objectURL = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = objectURL;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        URL.revokeObjectURL(objectURL);
+        console.log("📥 Resume downloaded:", fileName);
+      }
+    });
+
+    this.responseType = "arraybuffer";
+  }
+
+  return open.apply(this, arguments);
+};
+
+// Step 2: Wait for the resume download button to appear and click it
+function waitAndClickDownloadButton() {
+  const btn = document.querySelector("div._7mqXG > div.tHsif > button > div > i");
+
+  if (btn) {
+    console.log("✅ Found download button. Clicking...");
+    btn.click();
+  } else {
+    console.log("⏳ Waiting for download button...");
+    setTimeout(waitAndClickDownloadButton, 1000);
+  }
+}
+
+// Start it
+waitAndClickDownloadButton();
+
+
+
+download after clicking the button 
+
+// 1. Backup the original XHR open function
+const originalXHROpen = XMLHttpRequest.prototype.open;
+
+// 2. Override it to hook into resume downloads
+XMLHttpRequest.prototype.open = function (method, url) {
+  if (url.includes("/download/resume")) {
+    console.log("🎯 Intercepting resume request:", url);
+
+    // Add event listener for when the resume response is received
+    this.addEventListener("load", function () {
+      if (this.status === 200 && this.response) {
+        const contentType = this.getResponseHeader("content-type");
+        const disposition = this.getResponseHeader("Content-Disposition");
+
+        // Default fallback filename
+        let fileName = "Resume_" + Date.now() + ".docx";
+
+        // Try to extract filename from Content-Disposition
+        if (disposition && disposition.includes("filename=")) {
+          const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+          if (match && match[1]) {
+            fileName = match[1].replace(/['"]/g, '').trim();
+          }
+        }
+
+        // Create a blob and trigger the download
+        const blob = new Blob([this.response], { type: contentType });
+        const objectURL = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = objectURL;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        URL.revokeObjectURL(objectURL);
+        console.log("📥 Resume downloaded:", fileName);
+      } else {
+        console.warn("❌ Resume fetch failed or incomplete response.");
+      }
+    });
+
+    // Make sure we capture binary content
+    this.responseType = "arraybuffer";
+  }
+
+  // Proceed with original behavior
+  return originalXHROpen.apply(this, arguments);
+};
+
+console.log("✅ Resume auto-downloader is now active!");
+
+
+// if (!noCv) {
+      //   // console.log("cv found");
+      //   let adfd = setInterval(() => {
+      //     const iframe = document.querySelector("iframe");
+      //     if (iframe?.src) {
+      //       clearInterval(adfd);
+
+      //       fetch(iframe.src)
+      //         .then((res) => res.blob())
+      //         .then((fileBlob) => {
+      //           const file = new File(
+      //             [fileBlob],
+      //             "Resume_" + Date.now() + ".pdf", // or .doc/.docx if detected
+      //             { type: fileBlob.type }
+      //           );
+
+      //           obj["resumeHTML"] = file; // ✅ attach file to `resumeHTML` key
+      //           sendToAPI(obj);
+      //         })
+      //         .catch((err) => {
+      //           console.error("❌ Error fetching resume:", err);
+      //         });
+      //     }
+      //   }, 500);
+      // } else {
+      //   console.log("sending resume data and json data");
+      //   sendToAPI(obj, "");
+      // }
+      // if (!noCv) {
+      //   // console.log("cv found");
+      //   let adfd = setInterval(() => {
+      //     if (document.querySelector("iframe")) {
+      //       clearInterval(adfd);
+
+      //       let content = document.querySelector("iframe");
+      //       resumeData = content.getAttribute("srcdoc");
+      //       // console.log("sending resume data and json data iframe");
+      //     } else if (document.querySelector(".text-cv")) {
+      //       clearInterval(adfd);
+
+      //       let content = document.querySelector(".text-cv");
+      //       resumeData = content.innerHTML;
+      //       // console.log("sending resume data and json data text");
+      //     }
+      //   }, 500);
+      // } else {
+      //   console.log("sending resume data and json data");
+      //   sendToAPI(obj, resumeData, "");
+      // }
+
+
+
+      let noCv = document.querySelector(".no-cv-wrap");
+
+
+ if (!noCv) {
+        let adfd = setInterval(() => {
+          const iframe = document.querySelector("iframe");
+          if (iframe?.src) {
+            clearInterval(adfd);
+
+            fetch(iframe.src)
+              .then((res) => res.blob())
+              .then((fileBlob) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                  const base64Data = reader.result; // Base64 encoded file
+
+                  const resumeFileInfo = {
+                    fileName: "Resume_" + Date.now() + ".pdf", // or detect type
+                    mimeType: fileBlob.type,
+                    base64: base64Data,
+                  };
+
+                  chrome.storage.local.set(
+                    { resumeData: resumeFileInfo },
+                    () => {
+                      console.log("✅ Resume file saved to local storage.");
+                    }
+                  );
+
+                  obj["resumeHTML"] = resumeFileInfo; // optional if you use it later
+                  sendToAPI(obj); // still send to API if needed
+                };
+
+                reader.readAsDataURL(fileBlob); // convert to base64
+              })
+              .catch((err) => {
+                console.error("❌ Error fetching resume:", err);
+              });
+          }
+        }, 500);
+      } else {
+        console.log("No CV found, skipping file save.");
+        sendToAPI(obj, ""); // send without file
+      }
+
+
+
+
+      *****************************************************
+                        naukri data code
+      ****************************************************
+
+      (function () {
+const open = XMLHttpRequest.prototype.open;
+
+XMLHttpRequest.prototype.open = function (method, url) {
+  if (url.includes("/download/resume")) {
+    this.addEventListener("load", function () {
+      if (this.status === 200 && this.response) {
+        const contentType = this.getResponseHeader("content-type");
+        const disposition = this.getResponseHeader("Content-Disposition");
+
+        let fileName = "Resume_" + Date.now() + ".docx";
+        if (disposition && disposition.includes("filename=")) {
+          const match = disposition.match(
+            /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/
+          );
+          if (match && match[1]) fileName = match[1].replace(/['"]/g, "");
+        }
+
+        const blob = new Blob([this.response], { type: contentType });
+        const reader = new FileReader();
+
+        reader.onloadend = function () {
+          const base64data = reader.result.split(",")[1];
+          window.latestResumeBase64 = base64data;
+          window.latestResumeFileName = fileName;
+          window.latestResumeMimeType = contentType;
+
+          // ✅ Mark resume as ready
+          window.resumeReady = true;
+
+          // Use postMessage to pass data to the page or other scripts
+          window.postMessage(
+            {
+              type: "RESUME_READY",
+              base64: base64data,
+              filename: fileName,
+              mimeType: contentType,
+            },
+            "*"
+          );
+
+          console.log("📤 Resume converted to Base64:", fileName);
+        };
+
+        reader.readAsDataURL(blob);
+      }
+    });
+
+    this.responseType = "arraybuffer";
+  }
+
+  return open.apply(this, arguments);
+};
+
+const open = XMLHttpRequest.prototype.open;
+
+XMLHttpRequest.prototype.open = function (method, url) {
+  if (url.includes("/download/resume")) {
+    this.addEventListener("load", function () {
+      if (this.status === 200 && this.response) {
+        const contentType = this.getResponseHeader("content-type");
+        const disposition = this.getResponseHeader("Content-Disposition");
+
+        let fileName = "Resume_" + Date.now() + ".docx";
+        if (disposition && disposition.includes("filename=")) {
+          const match = disposition.match(
+            /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/
+          );
+          if (match && match[1]) {
+            fileName = match[1].replace(/['"]/g, "");
+          }
+        }
+
+        const blob = new Blob([this.response], { type: contentType });
+
+        // ✅ Convert to base64
+        const reader = new FileReader();
+        reader.onloadend = function () {
+          const base64data = reader.result.split(",")[1];
+          window.latestResumeBase64 = base64data;
+          window.latestResumeFileName = fileName;
+          window.latestResumeMimeType = contentType;
+          window.resumeReady = true;
+          console.log("📤 Resume converted to Base64:", fileName);
+        };
+
+        window.resumeReady = false; // Set false before conversion finishes
+        reader.readAsDataURL(blob);
+      }
+    });
+
+    this.responseType = "arraybuffer";
+  }
+
+  return open.apply(this, arguments);
+};
+
+console.log(
+  "✅ XHR interceptor injected in content script. Now click download button to test."
+);
+// })();
+
+// 🕒 Wait until resume base64 is ready
+function waitUntilResumeReady(callback) {
+  if (window.resumeReady && window.latestResumeBase64) {
+    console.log("✅ Resume ready in Base64");
+    callback();
+  } else {
+    console.log("⏳ Waiting for resume to be ready...");
+    setTimeout(() => waitUntilResumeReady(callback), 500);
+  }
+}
+
+// 🔘 Auto-click the download button
+function waitAndClickDownloadButton() {
+  const btn = document.querySelector(
+    "div._7mqXG > div.tHsif > button >"
+  );
+
+  if (btn) {
+    console.log("✅ Found download button. Clicking...");
+    btn.click();
+
+    waitUntilResumeReady(() => {
+      getResdexDetails();
+    });
+  } else {
+    console.log("⏳ Waiting for download button...");
+    setTimeout(waitAndClickDownloadButton, 1000);
+  }
+}
+// waitAndClickDownloadButton();
+
+function getResdexDetails() {
+  let obj = body;
+
+  let adf = setInterval(() => {
+    // console.log($1(document, "blockquote"));
+    const blockquote = document.querySelector("blockquote");
+
+    if (!blockquote) {
+      console.log("⏳ Waiting for DOM content...");
+      return;
+    }
+
+    clearInterval(adf);
+    // console.log("heres the updtaion ");
+    try {
+      const profileText = document
+        .querySelectorAll(
+          "div.zpATc.flex-row > div.fyK6F > div:nth-child(1) > div"
+        )[0]
+        ?.innerText?.split("\n");
+
+      const cells = document.querySelectorAll("._3PVFm .tbody .td .table-cell");
+
+      const personalText = Array.from(cells).map((cell) =>
+        cell.innerText.trim()
+      );
+
+      // console.log(profileText, personalText);
+      obj["name"] = profileText[0];
+
+      let skills = document.querySelectorAll(
+        "blockquote + div  .read-more .suggestor-tag"
+      );
+      let skillArr = [];
+      if (skills) skills?.forEach((p) => skillArr.push(p?.innerText));
+      obj["skills"] = skillArr;
+
+      let experiences = $1(document, ".work-exp")?.querySelectorAll(
+        ".work-exp-card"
+      );
+      let expArr = [];
+      if (experiences)
+        for (let i = 0; i < experiences.length; i++) {
+          let temp = {};
+          let expHead = $1(experiences[i], ".desig")?.innerText?.split(" at ");
+          let expBt = $1(experiences[i], ".dates")?.innerText?.split(" (");
+          let dates = expBt[0]?.split(" till ");
+          temp["company_name"] = expHead[1];
+          temp["designation"] = expHead[0];
+          temp["company_description"] = $1(experiences[i], ".desc")?.innerText;
+          temp["exp_date"] =
+            dates[0] + "-" + (dates[1] === "date" ? "today" : dates[1]);
+          expArr.push(temp);
+        }
+      obj["experiences"] = expArr;
+
+      let educations = $1(document, ".cv-educ")?.querySelectorAll(
+        ".edu-wrapper"
+      );
+      let eduArr = [];
+      if (educations)
+        for (let i = 0; i < educations.length; i++) {
+          let temp = {};
+          let csc = $1(educations[i], ".desig")?.innerText?.split(",");
+          if (csc) {
+            temp["education_type"] = csc[0];
+            temp["education_date"] = csc[2]?.substr(0, csc[2]?.length - 3);
+          }
+          temp["education_name"] = $1(educations[i], ".dates")?.innerText;
+          eduArr.push(temp);
+        }
+      obj["educations"] = eduArr;
+
+      document.querySelectorAll(".naukri-tabs-tab")[1].click();
+
+      let a = document.querySelector(".profile-summary");
+      a?.scrollIntoView({ behavior: "smooth" });
+
+      document.querySelectorAll(".naukri-tabs-tab")[0].click();
+
+      obj["current_salary"] = profileText[3]?.split("(")[0];
+      obj["expected_salary"] = profileText[3]?.split(":")[1]?.slice(0, -1);
+      obj["total_experience"] = profileText[2];
+      obj["current_location"] = profileText[4];
+      obj["notice_period"] = profileText[7];
+      obj["pref_location"] = document
+        .querySelector("div.detail.fieldLabel > span.ellipsis")
+        .innerText.split("\n")
+        ?.join("");
+      obj["dob"] = personalText[0];
+      obj["gender"] = personalText[1];
+      obj["category"] = personalText[2];
+      // obj["career_objective"] =
+      //   document.querySelector("blockquote")?.innerText;
+      const imgSrc = document.querySelectorAll(
+        'img[alt="candidate profile"]'
+      )[0]?.src;
+      obj["imgSrc"] = imgSrc.includes("naukimg") ? "" : imgSrc;
+
+      // }
+      let initInterval = setInterval(() => {
+        const phoneContainer = document.querySelector(
+          "div > div.flex-row.zAXyN > div > button > div"
+        );
+
+        if (phoneContainer) {
+          clearInterval(initInterval);
+          const button = phoneContainer.closest("button");
+
+          if (button) {
+            button.click();
+
+            // setTimeout(() => {
+            const interval = setInterval(() => {
+              const updatedDiv = document.querySelector(
+                "div > div.flex-row.zAXyN > div > button > div"
+              );
+
+              if (updatedDiv) {
+                clearInterval(interval);
+
+                obj["mobile"] = updatedDiv.innerText.replace("(M)", "").trim();
+                obj["email"] = document.querySelectorAll(
+                  '[title="Email"] ~ span'
+                )[0]?.innerText;
+                // obj["resumeHTML"] = window.latestResumeBase64 || "Resume.docx";
+                obj["resumeHTML"] = {
+                  base64: window.latestResumeBase64 || "",
+                  filename: window.latestResumeFileName || "",
+                  mimeType: window.latestResumeMimeType || "",
+                };
+                console.log("Resume Content", obj["resumeHTML"]);
+                // console.log(obj);
+                sendToAPI(obj, "");
+              } else {
+                console.log("Updated div not found.");
+              }
+            }, 500);
+          } else {
+            console.log("Button not found.");
+          }
+        } else {
+          console.log("Phone number container not found.");
+        }
+      }, 500);
+    } catch (e) {
+      apiRes = { status: false, message: e.message };
+    }
+    // }
+  }, 1500);
+}

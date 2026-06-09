@@ -1,0 +1,27 @@
+To update your extension to the latest version, follow below instructions:
+1. Type Win+R on keyboard, this will open Run Dialog Box.
+2. Type `updateCode` and hit Enter button, this will update your extension to the latest version.
+3. Then go to Chrome and Open new tab and type `chrome://extension`.
+4. Reload the extension by pressing the reload button in Profile Extractor.
+
+
+
+This is video link, that you can follow to install your Chrome Extension
+https://www.loom.com/share/75fc0c368205489d8a36fb786c23761d
+
+1: Download the Chrome Extension from your Dashboard by clicking `Download Extension` button at the top-right corner.
+2: Paste the downloaded zip into the C: drive(folder).
+3: Extract(Unzip) the zip in same folder.
+4: Open Chrome Browser.
+5: Open new Tab and Type `chrome://extensions` and Click Enter.
+6: Then in the opened page, you will see `Developer Mode` in top right corner, click(on) the toggle button.
+7: Now you will have `Load Unpacked` button at top-left corner. Click on it.
+8: Select the extracted zip from C: drive(folder) and inside that folder select `Profile Extractor`.
+9: And then click `Select Folder`.
+10: Now open new tab and then click on the Extension button just next to Chrome Search Bar. Then click on Profile Extractor once.
+11: Now you have enabled Chrome Extension. 
+12: After this when first time you visit any Job Portal, then you need to login with your White Force Software's login credentials(username and password)
+
+
+
+If you find any error or Chrome Extension is not able to send data (Insert data into Database), then copy the link of Profile URL and contact us with that URL
